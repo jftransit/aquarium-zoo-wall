@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#04121f" />
+<meta name="description" content="Aquarium / Zoo Wall — live animal cams from official aquariums and zoos. Tap a cam to watch it big." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Zoo Wall" />
+<title>Aquarium / Zoo Wall — Live Animal Cams</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A0%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#04121f; --bg2:#071c30; --card:#0a2438; --card2:#0d2d46;
+    --ink:#f2f8fc; --muted:#a9c4d6; --line:rgba(140,200,235,.18);
+    --aqua:#2fd4c4; --aqua2:#1b9fd8; --amber:#ffb340; --red:#ff4757;
+    --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(47,212,196,.16), transparent 60%),
+      radial-gradient(900px 480px at -10% 0%, rgba(27,159,216,.18), transparent 60%),
+      radial-gradient(700px 400px at 50% 110%, rgba(255,179,64,.07), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+    min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 48px}
+  header.top{display:flex;align-items:center;gap:12px;padding:8px 2px 14px;flex-wrap:wrap}
+  .logo{font-size:40px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+  h1{margin:0;font-size:clamp(26px,6vw,44px);letter-spacing:.5px;line-height:1.05;font-weight:900;text-transform:uppercase}
+  h1 .aqua{color:var(--aqua)} h1 .zoo{color:var(--amber)}
+  .tagline{margin:4px 0 0;color:var(--muted);font-size:clamp(13px,3.4vw,16px);font-weight:600}
+  .live-count{margin-left:auto;background:rgba(255,71,87,.14);border:1px solid rgba(255,71,87,.45);
+    color:#ffd7db;font-weight:800;border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:7px;
+    box-shadow:0 0 0 0 rgba(255,71,87,.7);animation:pulse 1.6s infinite;vertical-align:1px}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(255,71,87,0)}100%{box-shadow:0 0 0 0 rgba(255,71,87,0)}}
+
+  /* Hero player */
+  .stage{background:#000;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+  .screen{position:relative;aspect-ratio:16/9;background:#02101c}
+  .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+  .poster-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,16,28,.05),rgba(2,16,28,.72))}
+  .bigplay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:none;border:0;color:#fff;cursor:pointer;font:inherit;padding:16px;text-align:center}
+  .bigplay .ring{width:84px;height:84px;border-radius:50%;background:rgba(255,71,87,.92);display:flex;align-items:center;justify-content:center;
+    font-size:34px;padding-left:6px;box-shadow:0 12px 34px rgba(0,0,0,.55);border:3px solid rgba(255,255,255,.85)}
+  .bigplay:active .ring{transform:scale(.96)}
+  .bigplay .bp-title{font-size:clamp(19px,4.6vw,30px);font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.8);max-width:92%}
+  .bigplay .bp-sub{color:#d7ecf7;font-weight:700;font-size:clamp(13px,3.4vw,16px);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+  .nowbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#0b2a42,#081f33);flex-wrap:wrap}
+  .nowbar .emoji{font-size:30px}
+  .nowbar .meta{min-width:0;flex:1}
+  .nowbar .name{font-weight:900;font-size:clamp(17px,4.4vw,22px);line-height:1.15;overflow-wrap:anywhere}
+  .nowbar .sub{color:var(--muted);font-weight:600;font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+  .nowbar .sub a{color:var(--aqua);text-decoration:none;font-weight:800}
+  .ctl{display:flex;gap:8px;flex-wrap:wrap}
+  button.btn{appearance:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);
+    font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:11px 15px;cursor:pointer;min-height:46px}
+  button.btn:active{transform:scale(.97)}
+  button.btn.primary{background:linear-gradient(135deg,var(--aqua2),var(--aqua));color:#03222b;border:0}
+  .resting{padding:0 14px 12px;background:#081f33;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
+  .resting b{color:#ffd7db}
+
+  /* Controls */
+  .controls{position:sticky;top:0;z-index:20;margin:18px -14px 0;padding:10px 14px;
+    background:rgba(4,18,31,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;
+    font-weight:800;font-size:15px;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}
+  .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--aqua2),var(--aqua));color:#03222b;border-color:transparent}
+  .chip.zoo[aria-pressed="true"]{background:linear-gradient(135deg,#ff8a3d,var(--amber));color:#2b1700}
+  .searchrow{display:flex;gap:8px;margin-top:9px}
+  .searchrow input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;outline:none}
+  .searchrow input:focus{border-color:var(--aqua)}
+  .count{color:var(--muted);font-weight:700;font-size:13.5px;margin:12px 2px 0}
+
+  /* Wall grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:12px}
+  @media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+  @media (max-width:340px){.grid{grid-template-columns:1fr}}
+  .tile{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .tile:active{transform:scale(.985)}
+  .tile.active{outline:3px solid var(--aqua);outline-offset:-1px}
+  .thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0d3a56,#071c30);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px}
+  .badge{position:absolute;top:8px;left:8px;background:rgba(200,10,35,.94);color:#fff;font-weight:900;font-size:11.5px;
+    letter-spacing:.6px;border-radius:7px;padding:4px 8px}
+  .cat{position:absolute;top:8px;right:8px;background:rgba(3,20,32,.82);color:#cfeeff;font-weight:800;font-size:11.5px;
+    border-radius:7px;padding:4px 8px;border:1px solid var(--line)}
+  .cat.zoo{color:#ffe3b3}
+  .playmini{position:absolute;right:8px;bottom:8px;width:38px;height:38px;border-radius:50%;background:rgba(255,71,87,.94);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;padding-left:3px;border:2px solid rgba(255,255,255,.85)}
+  .tilebody{padding:10px 12px 12px}
+  .tilename{font-weight:900;font-size:16.5px;line-height:1.2;overflow-wrap:anywhere}
+  .tileinst{color:var(--muted);font-weight:700;font-size:13px;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
+  .tilehours{color:#8fd8ce;font-weight:700;font-size:12.5px;margin-top:5px}
+  .fav{position:absolute;left:8px;bottom:8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(3,20,32,.85);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+  .fav.on{color:#ff5d73;border-color:rgba(255,93,115,.6)}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);font-weight:700;padding:36px 12px;font-size:16px}
+  footer{margin-top:30px;color:var(--muted);font-size:13.5px;line-height:1.6;font-weight:600}
+  footer b{color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">🐠</div>
+    <div>
+      <h1><span class="aqua">Aquarium</span> / <span class="zoo">Zoo</span> Wall</h1>
+      <p class="tagline">Live animal cams from real aquariums &amp; zoos — tap one, watch it big.</p>
+    </div>
+    <div class="live-count"><span class="dot"></span><span id="liveCount">Live cams</span></div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Now watching">
+    <div class="screen" id="screen">
+      <img class="poster" id="poster" alt="" />
+      <div class="poster-shade" id="posterShade"></div>
+      <button class="bigplay" id="bigPlay" type="button">
+        <span class="ring" aria-hidden="true">▶</span>
+        <span class="bp-title" id="bpTitle">Tap to watch live</span>
+        <span class="bp-sub" id="bpSub">Official cam · starts muted, tap the player for sound</span>
+      </button>
+    </div>
+    <div class="nowbar">
+      <div class="emoji" id="nowEmoji" aria-hidden="true">🐠</div>
+      <div class="meta">
+        <div class="name" id="nowName">Pick a cam below</div>
+        <div class="sub" id="nowSub"></div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="prevBtn" type="button" aria-label="Previous cam">⏮ Prev</button>
+        <button class="btn" id="nextBtn" type="button" aria-label="Next cam">Next ⏭</button>
+        <button class="btn" id="shuffleBtn" type="button">🔀 Shuffle</button>
+        <button class="btn primary" id="fsBtn" type="button">⛶ Full screen</button>
+      </div>
+    </div>
+    <div class="resting"><b>Cam looks dark or resting?</b> Most zoo &amp; aquarium cams run daytime hours at the animal's home — check the hours on the tile, then try another cam. Animals also wander off-camera. That's real life, live.</div>
+  </section>
+
+  <div class="controls">
+    <div class="chips" role="group" aria-label="Filter cams">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">🌎 All cams</button>
+      <button class="chip" type="button" data-filter="aquarium" aria-pressed="false">🐠 Aquarium</button>
+      <button class="chip zoo" type="button" data-filter="zoo" aria-pressed="false">🦁 Zoo</button>
+      <button class="chip" type="button" data-filter="favs" aria-pressed="false">❤️ Favorites</button>
+    </div>
+    <div class="searchrow">
+      <label class="sr" for="search">Search cams</label>
+      <input id="search" type="search" placeholder="Search sharks, pandas, penguins, a city…" autocomplete="off" />
+      <button class="btn" id="randomBtn" type="button">🎲 Surprise me</button>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid" aria-label="Live cam wall"></main>
+
+  <footer>
+    <p><b>Official sources only.</b> Every cam streams from the aquarium, zoo, or its verified streaming partner through the official YouTube player — nothing is copied or re-hosted here. Each tile credits its source; tap the source link under the player to visit and support them.</p>
+    <p>Hours are the cam's local time and can change for weather, vet care, or animal naps. Aquarium / Zoo Wall is a fan-made guide and isn't affiliated with the institutions shown.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* CAMS: verified official / partner live streams. See CAMS.md for verification notes. */
+const CAMS = [
+  {id:"georgia-ocean-voyager",cat:"aquarium",emoji:"🦈",name:"Whale Sharks — Ocean Voyager",inst:"Georgia Aquarium (via Ozolio)",city:"Atlanta, GA",yt:"DtKB7dLOBk8",hours:"Daytime · Atlanta (ET)",tags:"whale shark ray manta turtle giant tank",source:"https://www.georgiaaquarium.org/webcam/ocean-voyager/"},
+  {id:"zoo-atlanta-panda",cat:"zoo",emoji:"🐼",name:"PandaCam — Ping Ping & Fu Shuang",inst:"Zoo Atlanta",city:"Atlanta, GA",yt:"h2EAypcf3SY",hours:"Live 9am–4pm EST",tags:"giant panda bamboo"},
+  {id:"monterey-jelly",cat:"aquarium",emoji:"🪼",name:"Jelly Cam — Sea Nettles",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"eQ_foBERmzA",hours:"Live 7am–7pm PT",tags:"jellyfish sea nettle",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"cincinnati-giraffe",cat:"zoo",emoji:"🦒",name:"Giraffe Barn — Tessa & Baby Dolly",inst:"Cincinnati Zoo",city:"Cincinnati, OH",yt:"2PYRm4vIwN0",hours:"Live · Cincinnati (ET)",tags:"giraffe calf baby barn"},
+  {id:"monterey-open-sea",cat:"aquarium",emoji:"🐢",name:"Open Sea — Tuna, Turtles & Hammerheads",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"nNTVZKz219U",hours:"Live 7am–7pm PT",tags:"tuna sardine hammerhead shark turtle ray",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"zoo-atlanta-gorilla",cat:"zoo",emoji:"🦍",name:"Gorilla Cam — Taz's Troop",inst:"Zoo Atlanta",city:"Atlanta, GA",yt:"3DgS58-zy1U",hours:"Roughly 9am–5pm EST",tags:"gorilla ape baby"},
+  {id:"aop-shark-lagoon",cat:"aquarium",emoji:"🦈",name:"Shark Lagoon",inst:"Aquarium of the Pacific (via explore.org)",city:"Long Beach, CA",yt:"YT7lH6U68S4",hours:"Live cam · Pacific time",tags:"shark ray lagoon",source:"https://www.aquariumofpacific.org/exhibits/webcams/webcam_shark_lagoon"},
+  {id:"dublin-elephants",cat:"zoo",emoji:"🐘",name:"Elephants — Kaziranga Forest Trail",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"roEYF2IXDl0",hours:"Daytime · Dublin time",tags:"elephant asian herd",source:"https://www.dublinzoo.ie/animal-webcams/"},
+  {id:"monterey-sea-otter",cat:"aquarium",emoji:"🦦",name:"Sea Otter Cam",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"abbR-Ttd-cA",hours:"Live 7am–7pm PT · feedings 10:30/1:30/3:30 PT",tags:"sea otter feeding",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"kc-polar-bear",cat:"zoo",emoji:"🐻‍❄️",name:"Polar Bear Cam — Nuniq",inst:"Kansas City Zoo & Aquarium",city:"Kansas City, MO",yt:"BSUnBPvX9K4",hours:"24/7 · best in daylight (CT)",tags:"polar bear snow"},
+  {id:"national-blacktip",cat:"aquarium",emoji:"🦈",name:"Blacktip Reef — Sharks & Rays",inst:"National Aquarium",city:"Baltimore, MD",yt:"lVtgEDphRkg",hours:"Live 10am–8pm ET",tags:"blacktip reef shark ray coral"},
+  {id:"stlouis-rotating",cat:"zoo",emoji:"🐻",name:"Rotating Cam — Bears & Sea Lions",inst:"Saint Louis Zoo",city:"St. Louis, MO",yt:"i2LzMI3n_5w",hours:"24 hours · animal rotates by day",tags:"polar bear grizzly sea lion rotating"},
+  {id:"monterey-kelp",cat:"aquarium",emoji:"🌿",name:"Kelp Forest Cam",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"w3LjpFhySTg",hours:"Live 7am–7pm PT · feeding 12:30pm PT",tags:"kelp leopard shark sardine diver",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"melbourne-snow-leopard",cat:"zoo",emoji:"🐆",name:"Snow Leopards",inst:"Melbourne Zoo (Zoos Victoria)",city:"Melbourne, Australia",yt:"4wb6o3QvrxY",hours:"Melbourne time · great overnight US",tags:"snow leopard cat cub"},
+  {id:"aop-penguin-beach",cat:"aquarium",emoji:"🐧",name:"Penguin Beach — Magellanic Penguins",inst:"Aquarium of the Pacific (via explore.org)",city:"Long Beach, CA",yt:"GSxpCbXsvtI",hours:"Live cam · Pacific time",tags:"penguin magellanic beach",source:"https://www.aquariumofpacific.org/exhibits/webcams/penguin_cam_above"},
+  {id:"dublin-savanna",cat:"zoo",emoji:"🦓",name:"African Savanna — Giraffes, Rhinos & Zebras",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"poA_RIi85x4",hours:"Daytime · Dublin time",tags:"giraffe rhino zebra savanna",source:"https://www.dublinzoo.ie/animal-webcams/"},
+  {id:"monterey-moon-jelly",cat:"aquarium",emoji:"🪼",name:"Moon Jelly Cam",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"zL68biE6wAs",hours:"Live 7am–7pm PT",tags:"moon jelly jellyfish",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"greenville-giraffe",cat:"zoo",emoji:"🦒",name:"Giraffe Barn — Autumn",inst:"Greenville Zoo (via EarthCam)",city:"Greenville, SC",yt:"3P3238M9rtA",hours:"Live · Greenville (ET)",tags:"giraffe barn masai"},
+  {id:"monterey-shark",cat:"aquarium",emoji:"🦈",name:"Shark Cam — Rocky Reef",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"tEtg5Kg3voQ",hours:"Live 7am–7pm PT",tags:"sevengill leopard shark ray",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"stlouis-penguin",cat:"zoo",emoji:"🐧",name:"Penguin & Puffin Coast",inst:"Saint Louis Zoo",city:"St. Louis, MO",yt:"JqZ7ogAfsMQ",hours:"Live 9am–5pm CT",tags:"penguin puffin"},
+  {id:"monterey-penguin",cat:"aquarium",emoji:"🐧",name:"African Penguin Cam",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"QWGYS9IOqYc",hours:"Live 7am–7pm PT",tags:"african penguin",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"dublin-sea-lions",cat:"zoo",emoji:"🦭",name:"California Sea Lions",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"a3VD_urXFKc",hours:"Daytime · Dublin time",tags:"sea lion seal swim",source:"https://www.dublinzoo.ie/animal-webcams/"},
+  {id:"vancouver-sea-otter",cat:"aquarium",emoji:"🦦",name:"Sea Otter Cam",inst:"Vancouver Aquarium",city:"Vancouver, BC",yt:"9mg9PoFEX2U",hours:"Daytime Pacific · Vancouver",tags:"sea otter canada"},
+  {id:"melbourne-penguin",cat:"zoo",emoji:"🐧",name:"Penguin Cam",inst:"Melbourne Zoo (Zoos Victoria)",city:"Melbourne, Australia",yt:"3CAU9Ex_GKk",hours:"Melbourne time · great overnight US",tags:"penguin australia"}
+];
+
+const $ = s => document.querySelector(s);
+const grid = $("#grid"), countEl = $("#count");
+let filter = "all", query = "", currentId = null, playing = false;
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem("azw-favs") || "[]")); } catch(e) {}
+
+const thumb = id => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+const watchUrl = id => "https://www.youtube.com/watch?v=" + id;
+const byId = id => CAMS.find(c => c.id === id);
+
+function visible(){
+  return CAMS.filter(c => {
+    if (filter === "aquarium" && c.cat !== "aquarium") return false;
+    if (filter === "zoo" && c.cat !== "zoo") return false;
+    if (filter === "favs" && !favs.has(c.id)) return false;
+    if (query){
+      const hay = (c.name + " " + c.inst + " " + c.city + " " + (c.tags||"")).toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function render(){
+  const list = visible();
+  countEl.textContent = list.length + (list.length === 1 ? " cam" : " cams") +
+    (filter === "favs" && !list.length ? " — tap the heart on any cam to save it here" : " · tap a tile to watch it big up top");
+  grid.innerHTML = "";
+  if (!list.length){
+    grid.innerHTML = '<div class="empty">No cams match that. Try clearing the search 🐙</div>';
+    return;
+  }
+  for (const c of list){
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "tile" + (c.id === currentId ? " active" : "");
+    tile.setAttribute("aria-label", "Watch " + c.name + " at " + c.inst + " live");
+    tile.innerHTML =
+      '<div class="thumb"><div class="fallback" aria-hidden="true">' + c.emoji + '</div>' +
+      '<img loading="lazy" alt="" src="' + thumb(c.yt) + '" onerror="this.remove()">' +
+      '<span class="badge">● LIVE CAM</span>' +
+      '<span class="cat' + (c.cat === "zoo" ? " zoo" : "") + '">' + (c.cat === "zoo" ? "🦁 ZOO" : "🐠 AQUARIUM") + '</span>' +
+      '<span class="playmini" aria-hidden="true">▶</span></div>' +
+      '<div class="tilebody"><div class="tilename">' + c.emoji + " " + c.name + '</div>' +
+      '<div class="tileinst">' + c.inst + " · " + c.city + '</div>' +
+      '<div class="tilehours">🕐 ' + c.hours + '</div></div>';
+    const fav = document.createElement("span");
+    fav.className = "fav" + (favs.has(c.id) ? " on" : "");
+    fav.textContent = favs.has(c.id) ? "♥" : "♡";
+    fav.title = "Save to favorites";
+    fav.setAttribute("role", "button");
+    fav.setAttribute("aria-label", "Save " + c.name + " to favorites");
+    fav.addEventListener("click", ev => {
+      ev.stopPropagation();
+      favs.has(c.id) ? favs.delete(c.id) : favs.add(c.id);
+      try { localStorage.setItem("azw-favs", JSON.stringify([...favs])); } catch(e) {}
+      render();
+    });
+    tile.querySelector(".thumb").appendChild(fav);
+    tile.addEventListener("click", () => select(c.id, true));
+    grid.appendChild(tile);
+  }
+}
+
+function setNow(c){
+  $("#nowEmoji").textContent = c.emoji;
+  $("#nowName").textContent = c.name;
+  $("#nowSub").innerHTML = "";
+  const span = document.createElement("span");
+  span.textContent = c.inst + " · " + c.city + " · 🕐 " + c.hours + " · ";
+  const a = document.createElement("a");
+  a.href = c.source || watchUrl(c.yt);
+  a.target = "_blank"; a.rel = "noopener";
+  a.textContent = "official source ↗";
+  $("#nowSub").append(span, a);
+  $("#bpTitle").textContent = "Watch the " + c.name + " live";
+  $("#bpSub").textContent = c.inst + " · " + c.hours + " · starts muted";
+  const poster = $("#poster");
+  poster.src = thumb(c.yt);
+  poster.onerror = () => { poster.removeAttribute("src"); };
+}
+
+function select(id, autoplay){
+  const c = byId(id); if (!c) return;
+  currentId = id;
+  setNow(c);
+  document.querySelectorAll(".tile").forEach(t => t.classList.remove("active"));
+  render();
+  try { history.replaceState(null, "", "#cam=" + id); } catch(e) {}
+  if (autoplay) play(c); else showPoster(c);
+  $("#stage").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function showPoster(c){
+  playing = false;
+  const screen = $("#screen");
+  screen.querySelectorAll("iframe").forEach(f => f.remove());
+  $("#poster").style.display = ""; $("#posterShade").style.display = ""; $("#bigPlay").style.display = "";
+}
+
+function play(c){
+  c = c || byId(currentId); if (!c) return;
+  playing = true;
+  const screen = $("#screen");
+  screen.querySelectorAll("iframe").forEach(f => f.remove());
+  $("#poster").style.display = "none"; $("#posterShade").style.display = "none"; $("#bigPlay").style.display = "none";
+  const f = document.createElement("iframe");
+  f.src = "https://www.youtube-nocookie.com/embed/" + c.yt +
+    "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1";
+  f.title = c.name + " live cam — " + c.inst;
+  f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  screen.appendChild(f);
+}
+
+function step(dir){
+  const list = visible().length ? visible() : CAMS;
+  let i = list.findIndex(c => c.id === currentId);
+  i = (i + dir + list.length) % list.length;
+  select(list[i].id, true);
+}
+function shuffle(){
+  const list = visible().length ? visible() : CAMS;
+  let c = list[Math.floor(Math.random() * list.length)];
+  if (list.length > 1 && c.id === currentId) c = list[(list.indexOf(c) + 1) % list.length];
+  select(c.id, true);
+}
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    filter = chip.dataset.filter;
+    document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === chip ? "true" : "false"));
+    render();
+  });
+});
+$("#search").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+$("#bigPlay").addEventListener("click", () => play());
+$("#prevBtn").addEventListener("click", () => step(-1));
+$("#nextBtn").addEventListener("click", () => step(1));
+$("#shuffleBtn").addEventListener("click", shuffle);
+$("#randomBtn").addEventListener("click", shuffle);
+$("#fsBtn").addEventListener("click", () => {
+  if (!playing) play();
+  const el = $("#screen");
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+});
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+
+/* Init: deep link or first cam on the poster (no iframe until tap = fast phone load) */
+const startId = (location.hash.match(/cam=([\w-]+)/) || [])[1];
+const first = byId(startId) || CAMS[0];
+$("#liveCount").textContent = CAMS.length + " live cams";
+if (first){ currentId = first.id; setNow(first); }
+render();
+</script>
+</body>
+</html>
