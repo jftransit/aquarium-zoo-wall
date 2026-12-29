@@ -181,11 +181,11 @@
 "use strict";
 /* CAMS: verified official / partner live streams. See CAMS.md for verification notes. */
 const CAMS = [
-  {id:"georgia-ocean-voyager",cat:"aquarium",emoji:"🦈",name:"Whale Sharks — Ocean Voyager",inst:"Georgia Aquarium (via Ozolio)",city:"Atlanta, GA",yt:"DtKB7dLOBk8",hours:"Daytime · Atlanta (ET)",tags:"whale shark ray manta turtle giant tank",source:"https://www.georgiaaquarium.org/webcam/ocean-voyager/"},
-  {id:"zoo-atlanta-panda",cat:"zoo",emoji:"🐼",name:"PandaCam — Ping Ping & Fu Shuang",inst:"Zoo Atlanta",city:"Atlanta, GA",yt:"h2EAypcf3SY",hours:"Live 9am–4pm EST",tags:"giant panda bamboo"},
+  {id:"aop-tropical-reef",cat:"aquarium",emoji:"🐠",name:"Tropical Reef — 1,000+ Reef Fish",inst:"Aquarium of the Pacific (via explore.org)",city:"Long Beach, CA",yt:"DHUnz4dyb54",hours:"Live cam · Pacific time",tags:"tropical reef coral fish zebra shark diver",source:"https://www.aquariumofpacific.org/exhibits/webcams/webcam_tropical_reef"},
+  {id:"wolong-panda",cat:"zoo",emoji:"🐼",name:"Giant Pandas — Wolong Panda Yard",inst:"China Conservation & Research Center for the Giant Panda (via explore.org)",city:"Wolong, Sichuan, China",yt:"UKkc40WQm0c",hours:"Daytime · Sichuan, China (great late-night US)",tags:"giant panda bamboo china wolong",source:"https://explore.org/livecams/three-bears/wolong-grove-panda-yard"},
   {id:"monterey-jelly",cat:"aquarium",emoji:"🪼",name:"Jelly Cam — Sea Nettles",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"eQ_foBERmzA",hours:"Live 7am–7pm PT",tags:"jellyfish sea nettle",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
-  {id:"cincinnati-giraffe",cat:"zoo",emoji:"🦒",name:"Giraffe Barn — Tessa & Baby Dolly",inst:"Cincinnati Zoo",city:"Cincinnati, OH",yt:"2PYRm4vIwN0",hours:"Live · Cincinnati (ET)",tags:"giraffe calf baby barn"},
-  {id:"monterey-open-sea",cat:"aquarium",emoji:"🐢",name:"Open Sea — Tuna, Turtles & Hammerheads",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"nNTVZKz219U",hours:"Live 7am–7pm PT",tags:"tuna sardine hammerhead shark turtle ray",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
+  {id:"cincinnati-lion",cat:"zoo",emoji:"🦁",name:"Lion Cam",inst:"Cincinnati Zoo",city:"Cincinnati, OH",yt:"2PYRm4vIwN0",hours:"Live · Cincinnati (ET)",tags:"lion habitat safari"},
+  {id:"monterey-bay",cat:"aquarium",emoji:"🌊",name:"Monterey Bay — Otters, Birds & Sailboats",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"fVa6-zCBR7A",hours:"Live 7am–7pm PT",tags:"bay ocean otter seal sailboat deck kelp",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
   {id:"zoo-atlanta-gorilla",cat:"zoo",emoji:"🦍",name:"Gorilla Cam — Taz's Troop",inst:"Zoo Atlanta",city:"Atlanta, GA",yt:"3DgS58-zy1U",hours:"Roughly 9am–5pm EST",tags:"gorilla ape baby"},
   {id:"aop-shark-lagoon",cat:"aquarium",emoji:"🦈",name:"Shark Lagoon",inst:"Aquarium of the Pacific (via explore.org)",city:"Long Beach, CA",yt:"YT7lH6U68S4",hours:"Live cam · Pacific time",tags:"shark ray lagoon",source:"https://www.aquariumofpacific.org/exhibits/webcams/webcam_shark_lagoon"},
   {id:"dublin-elephants",cat:"zoo",emoji:"🐘",name:"Elephants — Kaziranga Forest Trail",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"roEYF2IXDl0",hours:"Daytime · Dublin time",tags:"elephant asian herd",source:"https://www.dublinzoo.ie/animal-webcams/"},
@@ -202,7 +202,7 @@ const CAMS = [
   {id:"monterey-shark",cat:"aquarium",emoji:"🦈",name:"Shark Cam — Rocky Reef",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"tEtg5Kg3voQ",hours:"Live 7am–7pm PT",tags:"sevengill leopard shark ray",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
   {id:"stlouis-penguin",cat:"zoo",emoji:"🐧",name:"Penguin & Puffin Coast",inst:"Saint Louis Zoo",city:"St. Louis, MO",yt:"JqZ7ogAfsMQ",hours:"Live 9am–5pm CT",tags:"penguin puffin"},
   {id:"monterey-penguin",cat:"aquarium",emoji:"🐧",name:"African Penguin Cam",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"QWGYS9IOqYc",hours:"Live 7am–7pm PT",tags:"african penguin",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
-  {id:"dublin-sea-lions",cat:"zoo",emoji:"🦭",name:"California Sea Lions",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"a3VD_urXFKc",hours:"Daytime · Dublin time",tags:"sea lion seal swim",source:"https://www.dublinzoo.ie/animal-webcams/"},
+  {id:"dublin-penguins",cat:"zoo",emoji:"🐧",name:"Humboldt Penguins",inst:"Dublin Zoo",city:"Dublin, Ireland",yt:"ezNq5eC6AC8",hours:"Daytime · Dublin time",tags:"humboldt penguin swim waddle",source:"https://www.dublinzoo.ie/animal-webcams/"},
   {id:"vancouver-sea-otter",cat:"aquarium",emoji:"🦦",name:"Sea Otter Cam",inst:"Vancouver Aquarium",city:"Vancouver, BC",yt:"9mg9PoFEX2U",hours:"Daytime Pacific · Vancouver",tags:"sea otter canada"},
   {id:"melbourne-penguin",cat:"zoo",emoji:"🐧",name:"Penguin Cam",inst:"Melbourne Zoo (Zoos Victoria)",city:"Melbourne, Australia",yt:"3CAU9Ex_GKk",hours:"Melbourne time · great overnight US",tags:"penguin australia"}
 ];
@@ -285,8 +285,9 @@ function setNow(c){
   $("#bpTitle").textContent = "Watch the " + c.name + " live";
   $("#bpSub").textContent = c.inst + " · " + c.hours + " · starts muted";
   const poster = $("#poster");
+  poster.style.display = "";
+  poster.onerror = () => { poster.style.display = "none"; };
   poster.src = thumb(c.yt);
-  poster.onerror = () => { poster.removeAttribute("src"); };
 }
 
 function select(id, autoplay){
@@ -304,7 +305,9 @@ function showPoster(c){
   playing = false;
   const screen = $("#screen");
   screen.querySelectorAll("iframe").forEach(f => f.remove());
-  $("#poster").style.display = ""; $("#posterShade").style.display = ""; $("#bigPlay").style.display = "";
+  const p = $("#poster");
+  p.style.display = (p.complete && p.naturalWidth > 0) ? "" : "none";
+  $("#posterShade").style.display = ""; $("#bigPlay").style.display = "";
 }
 
 function play(c){
@@ -317,7 +320,7 @@ function play(c){
   f.src = "https://www.youtube-nocookie.com/embed/" + c.yt +
     "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1";
   f.title = c.name + " live cam — " + c.inst;
-  f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share";
   f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin";
   screen.appendChild(f);
@@ -352,8 +355,11 @@ $("#randomBtn").addEventListener("click", shuffle);
 $("#fsBtn").addEventListener("click", () => {
   if (!playing) play();
   const el = $("#screen");
-  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-  else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  const cam = byId(currentId);
+  const fallback = () => { if (cam) window.open(watchUrl(cam.yt), "_blank", "noopener"); };
+  if (el.requestFullscreen) el.requestFullscreen().catch(fallback);
+  else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch(e) { fallback(); } }
+  else fallback(); /* iPhone Safari: no element fullscreen, open the official stream big */
 });
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
