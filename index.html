@@ -163,7 +163,7 @@
     </div>
     <div class="searchrow">
       <label class="sr" for="search">Search cams</label>
-      <input id="search" type="search" placeholder="Search sharks, pandas, penguins, a city…" autocomplete="off" />
+      <input id="search" type="search" placeholder="Search sharks, giraffes, penguins, a city…" autocomplete="off" />
       <button class="btn" id="randomBtn" type="button">🎲 Surprise me</button>
     </div>
   </div>
@@ -182,7 +182,7 @@
 /* CAMS: verified official / partner live streams. See CAMS.md for verification notes. */
 const CAMS = [
   {id:"aop-tropical-reef",cat:"aquarium",emoji:"🐠",name:"Tropical Reef — 1,000+ Reef Fish",inst:"Aquarium of the Pacific (via explore.org)",city:"Long Beach, CA",yt:"DHUnz4dyb54",hours:"Live cam · Pacific time",tags:"tropical reef coral fish zebra shark diver",source:"https://www.aquariumofpacific.org/exhibits/webcams/webcam_tropical_reef"},
-  {id:"wolong-panda",cat:"zoo",emoji:"🐼",name:"Giant Pandas — Wolong Panda Yard",inst:"China Conservation & Research Center for the Giant Panda (via explore.org)",city:"Wolong, Sichuan, China",yt:"UKkc40WQm0c",hours:"Daytime · Sichuan, China (great late-night US)",tags:"giant panda bamboo china wolong",source:"https://explore.org/livecams/three-bears/wolong-grove-panda-yard"},
+  {id:"greenville-giraffe-paddock",cat:"zoo",emoji:"🦒",name:"Giraffe Paddock — Outdoor Yard",inst:"Greenville Zoo (via EarthCam)",city:"Greenville, SC",yt:"JOMP7iuVvRk",hours:"Live · Greenville (ET)",tags:"giraffe paddock outdoor yard masai"},
   {id:"monterey-jelly",cat:"aquarium",emoji:"🪼",name:"Jelly Cam — Sea Nettles",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"eQ_foBERmzA",hours:"Live 7am–7pm PT",tags:"jellyfish sea nettle",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
   {id:"cincinnati-lion",cat:"zoo",emoji:"🦁",name:"Lion Cam",inst:"Cincinnati Zoo",city:"Cincinnati, OH",yt:"2PYRm4vIwN0",hours:"Live · Cincinnati (ET)",tags:"lion habitat safari"},
   {id:"monterey-bay",cat:"aquarium",emoji:"🌊",name:"Monterey Bay — Otters, Birds & Sailboats",inst:"Monterey Bay Aquarium",city:"Monterey, CA",yt:"fVa6-zCBR7A",hours:"Live 7am–7pm PT",tags:"bay ocean otter seal sailboat deck kelp",source:"https://www.montereybayaquarium.org/cams-videos/live-cams"},
@@ -357,7 +357,9 @@ $("#fsBtn").addEventListener("click", () => {
   const el = $("#screen");
   const cam = byId(currentId);
   const fallback = () => { if (cam) window.open(watchUrl(cam.yt), "_blank", "noopener"); };
-  if (el.requestFullscreen) el.requestFullscreen().catch(fallback);
+  if (el.requestFullscreen) el.requestFullscreen().then(() => {
+    setTimeout(() => { if (!document.fullscreenElement) fallback(); }, 1200);
+  }).catch(fallback);
   else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch(e) { fallback(); } }
   else fallback(); /* iPhone Safari: no element fullscreen, open the official stream big */
 });
